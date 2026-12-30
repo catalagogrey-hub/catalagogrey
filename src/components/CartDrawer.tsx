@@ -6,8 +6,6 @@ import {
   Trash2,
   ShoppingBag,
   MessageCircle,
-  Copy,
-  Check,
   ArrowLeft,
 } from 'lucide-react';
 import { CartItem, CheckoutForm } from '../types/shop';
@@ -32,12 +30,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClearCart,
 }) => {
   const [step, setStep] = useState<'cart' | 'checkout'>('cart');
-  const [copied, setCopied] = useState(false);
   const [orderSent, setOrderSent] = useState(false);
-  const [form, setForm] = useState<CheckoutForm>({
+  const [form, setForm] = useState<Omit<CheckoutForm, 'phone' | 'deliveryAddress'>>({
     fullName: '',
-    phone: '',
-    deliveryAddress: '',
     paymentMethod: 'Pago Móvil',
     notes: '',
   });
@@ -71,10 +66,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     lines.push('*Envío:* Por coordinar según zona');
     lines.push(`*Total estimado:* ${formatPrice(subtotalUsd)}`);
     lines.push('');
-    lines.push('*Datos de entrega:*');
+    lines.push('*Datos del cliente:*');
     lines.push(`• Nombre: ${form.fullName.trim() || 'Por confirmar'}`);
-    lines.push(`• Teléfono: ${form.phone.trim() || 'Por confirmar'}`);
-    lines.push(`• Dirección / Zona: ${form.deliveryAddress.trim() || 'Por confirmar'}`);
     lines.push(`• Método de pago: ${form.paymentMethod}`);
     if (form.notes.trim()) {
       lines.push(`• Notas: ${form.notes.trim()}`);
@@ -87,17 +80,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
   }, [whatsappMessage]);
 
-  const isFormValid = form.fullName.trim().length >= 2 && form.deliveryAddress.trim().length >= 3;
-
-  const handleCopySummary = async () => {
-    try {
-      await navigator.clipboard.writeText(whatsappMessage);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard fallback ignored
-    }
-  };
+  const isFormValid = form.fullName.trim().length >= 2;
 
   if (!isOpen) return null;
 
@@ -265,32 +248,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#2D2226] mb-1">
-                    Teléfono de contacto
-                  </label>
-                  <input
-                    type="tel"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="Ej. 0412-1234567"
-                    className="w-full rounded-lg border border-[#E2D3D8] bg-[#FCF9FA] px-3 py-2.5 text-sm text-[#2D2226] placeholder:text-[#A49198] focus:border-[#9A6B78] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#2D2226] mb-1">
-                    Dirección de envío o retiro *
-                  </label>
-                  <input
-                    type="text"
-                    value={form.deliveryAddress}
-                    onChange={(e) => setForm({ ...form, deliveryAddress: e.target.value })}
-                    placeholder="Ej. Caracas, Chacao / Envío MRW"
-                    className="w-full rounded-lg border border-[#E2D3D8] bg-[#FCF9FA] px-3 py-2.5 text-sm text-[#2D2226] placeholder:text-[#A49198] focus:border-[#9A6B78] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#2D2226] mb-1">
                     Método de pago preferido
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -327,30 +284,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Order Preview Box */}
-              <div className="rounded-xl border border-[#EFE6E9] bg-white p-3.5">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-[#2D2226]">
-                    Vista previa del mensaje
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopySummary}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#7C4D5E] hover:text-[#2D2226]"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>{copied ? 'Copiado' : 'Copiar'}</span>
-                  </button>
-                </div>
-                <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-[#5E4D53] bg-[#FCF9FA] p-2.5 rounded-lg border border-[#F2E9EC]">
-                  {whatsappMessage}
-                </pre>
-              </div>
-
               {orderSent && (
                 <div className="rounded-xl border border-[#B7E4C7] bg-[#ECFDF5] p-3 text-xs text-[#1B4332]">
-                  Pedido preparado en WhatsApp. Si no se abrió automáticamente, puedes usar el botón
-                  “Copiar” de arriba o volver a presionar el enlace.
+                  Pedido preparado en WhatsApp. Si no se abrió automáticamente, vuelve a presionar
+                  “Enviar pedido a WhatsApp”.
                 </div>
               )}
             </div>
@@ -394,7 +331,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </a>
                 {!isFormValid && (
                   <p className="text-center text-[11px] text-[#8C6E78]">
-                    Sugerencia: ingresa tu nombre y dirección para agilizar tu envío.
+                    Sugerencia: ingresa tu nombre para agilizar tu pedido.
                   </p>
                 )}
               </div>

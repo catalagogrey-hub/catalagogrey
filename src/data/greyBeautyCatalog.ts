@@ -2,7 +2,7 @@ import { CategoryId, HeroSlide, Product } from '../types/shop';
 
 export const STORE_CONFIG = {
   storeName: 'Grey Beauty',
-  whatsappNumber: '584125550199',
+  whatsappNumber: '584121635839',
   instagramHandle: '@greybeauty.skincare',
   email: 'hola@greybeauty.com',
 };
@@ -1365,9 +1365,9 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'slide-velas',
     eyebrow: 'HOGAR & AROMATERAPIA',
-    title: 'Velas 1 Mecha ($15) & 3 Mechas ($22)',
-    subtitle: 'Champagne Toast, A Thousand Wishes, ambientadores en spray ($12) y más.',
-    ctaLabel: 'Ver velas',
+    title: 'Velas Aromáticas & Fragancias',
+    subtitle: 'Champagne Toast, A Thousand Wishes y Rose & Vanilla en 1 y 3 mechas, más ambientadores en spray.',
+    ctaLabel: 'Explorar velas',
     targetCategory: 'velas',
     image: '/src/assets/images/hero_rose_velas_1798065759029.jpg',
     accentTone: 'mauve',

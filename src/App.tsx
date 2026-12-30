@@ -5,9 +5,9 @@ import {
   ShoppingBag,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   MessageCircle,
   X,
-  Check,
   Sparkles,
   Instagram,
   Send,
@@ -101,14 +101,15 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [infoModal, setInfoModal] = useState<{ title: string; body: string } | null>(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   const catalogRef = useRef<HTMLElement | null>(null);
   const bestSellersScrollRef = useRef<HTMLDivElement | null>(null);
   const newArrivalsScrollRef = useRef<HTMLDivElement | null>(null);
   const heroTouchStartX = useRef<number | null>(null);
+  const bestSellersPausedRef = useRef<boolean>(false);
+  const bestSellersResumeTimerRef = useRef<number | null>(null);
 
   // Listen to browser navigation for /admin route
   useEffect(() => {
@@ -197,6 +198,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const handleScroll = () => setShowScrollTop(window.scrollY > 360);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
     setVisibleLimit(isMobile ? MOBILE_PAGE_SIZE : PAGE_SIZE);
   }, [activeCategory, searchQuery, showFavoritesOnly, isMobile]);
 
@@ -206,6 +214,52 @@ export default function App() {
     }, 6500);
     return () => clearInterval(timer);
   }, []);
+
+  // Seamless infinite sideways glide for "Más vendidos"
+  useEffect(() => {
+    if (isAdminRoute) return;
+    const el = bestSellersScrollRef.current;
+    if (!el) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let pos = el.scrollLeft;
+    const speedPxPerMs = 0.045; // ~45px/sec gentle continuous glide
+
+    const step = (now: number) => {
+      const dt = Math.min(48, now - lastTime);
+      lastTime = now;
+
+      const halfWidth = el.scrollWidth / 2;
+      if (bestSellersPausedRef.current || halfWidth <= 0) {
+        pos = el.scrollLeft;
+      } else {
+        // Resync if user manually scrolled/clicked an arrow
+        if (Math.abs(el.scrollLeft - Math.round(pos)) > 4) {
+          pos = el.scrollLeft;
+        }
+        pos += dt * speedPxPerMs;
+        if (pos >= halfWidth) {
+          pos -= halfWidth;
+        }
+        el.scrollLeft = pos;
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (bestSellersResumeTimerRef.current !== null) {
+        window.clearTimeout(bestSellersResumeTimerRef.current);
+      }
+    };
+  }, [isAdminRoute]);
 
   const totalCartItems = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -450,11 +504,27 @@ export default function App() {
     ref.current.scrollBy({ left: distance, behavior: 'smooth' });
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) return;
-    setNewsletterSubscribed(true);
-    setNewsletterEmail('');
+  const pauseBestSellersTemporarily = (ms = 2200) => {
+    bestSellersPausedRef.current = true;
+    if (bestSellersResumeTimerRef.current !== null) {
+      window.clearTimeout(bestSellersResumeTimerRef.current);
+    }
+    bestSellersResumeTimerRef.current = window.setTimeout(() => {
+      bestSellersPausedRef.current = false;
+    }, ms);
+  };
+
+  const scrollBestSellers = (direction: 'left' | 'right') => {
+    const el = bestSellersScrollRef.current;
+    if (!el) return;
+    const halfWidth = el.scrollWidth / 2;
+    if (direction === 'left' && el.scrollLeft < 320 && halfWidth > 0) {
+      el.scrollLeft += halfWidth;
+    } else if (direction === 'right' && el.scrollLeft + 320 >= halfWidth && halfWidth > 0) {
+      el.scrollLeft -= halfWidth;
+    }
+    pauseBestSellersTemporarily(2200);
+    el.scrollBy({ left: direction === 'left' ? -320 : 320, behavior: 'smooth' });
   };
 
   const activeSlide = HERO_SLIDES[heroIndex];
@@ -756,9 +826,6 @@ export default function App() {
                   <p className="mt-2 sm:mt-3 text-[13px] sm:text-base font-medium text-[#6E364A] leading-snug sm:leading-relaxed max-w-[300px] sm:max-w-sm mx-auto sm:mx-0">
                     {activeSlide.subtitle}
                   </p>
-                  <p className="mt-2 sm:mt-3 text-[12px] sm:text-sm font-semibold text-[#5A2638] tabular-nums">
-                    1 Mecha $15 &nbsp;·&nbsp; 3 Mechas $22 &nbsp;·&nbsp; Spray $12
-                  </p>
                   <div className="mt-4 sm:mt-6">
                     <button
                       type="button"
@@ -873,7 +940,7 @@ export default function App() {
               <button
                 type="button"
                 aria-label="Desplazar más vendidos a la izquierda"
-                onClick={() => scrollRow(bestSellersScrollRef, 'left')}
+                onClick={() => scrollBestSellers('left')}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6D1D8] bg-white text-[#7C4256] hover:bg-[#F7EEF1] transition-colors"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -881,7 +948,7 @@ export default function App() {
               <button
                 type="button"
                 aria-label="Desplazar más vendidos a la derecha"
-                onClick={() => scrollRow(bestSellersScrollRef, 'right')}
+                onClick={() => scrollBestSellers('right')}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6D1D8] bg-white text-[#7C4256] hover:bg-[#F7EEF1] transition-colors"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -891,21 +958,51 @@ export default function App() {
 
           <div
             ref={bestSellersScrollRef}
-            className="flex gap-2.5 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth pb-2 snap-x snap-mandatory"
+            onMouseEnter={() => {
+              bestSellersPausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              bestSellersPausedRef.current = false;
+            }}
+            onTouchStart={() => {
+              bestSellersPausedRef.current = true;
+              if (bestSellersResumeTimerRef.current !== null) {
+                window.clearTimeout(bestSellersResumeTimerRef.current);
+              }
+            }}
+            onTouchEnd={() => pauseBestSellersTemporarily(2000)}
+            onTouchCancel={() => pauseBestSellersTemporarily(2000)}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const halfWidth = el.scrollWidth / 2;
+              if (halfWidth <= 0) return;
+              if (el.scrollLeft >= halfWidth) {
+                el.scrollLeft -= halfWidth;
+              }
+            }}
+            className="flex overflow-x-auto no-scrollbar pb-2"
           >
-            {bestSellers.map((product) => (
+            {[0, 1].map((copyIdx) => (
               <div
-                key={product.id}
-                className="w-[46%] sm:w-[31%] lg:w-[19%] shrink-0 snap-start"
+                key={copyIdx}
+                aria-hidden={copyIdx === 1}
+                className="flex shrink-0 gap-2.5 sm:gap-5 pr-2.5 sm:pr-5"
               >
-                <ProductCard
-                  product={product}
-                  isFavorite={favorites.includes(product.id)}
-                  cartQuantity={cartQtyMap[product.id] || 0}
-                  onToggleFavorite={handleToggleFavorite}
-                  onAddToCart={handleAddToCart}
-                  onOpenDetail={setSelectedProduct}
-                />
+                {bestSellers.map((product) => (
+                  <div
+                    key={`${copyIdx}-${product.id}`}
+                    className="w-[46vw] sm:w-[220px] lg:w-[238px] shrink-0"
+                  >
+                    <ProductCard
+                      product={product}
+                      isFavorite={favorites.includes(product.id)}
+                      cartQuantity={cartQtyMap[product.id] || 0}
+                      onToggleFavorite={handleToggleFavorite}
+                      onAddToCart={handleAddToCart}
+                      onOpenDetail={setSelectedProduct}
+                    />
+                  </div>
+                ))}
               </div>
             ))}
           </div>
@@ -1302,44 +1399,10 @@ export default function App() {
         </section>
       </main>
 
-      {/* 11. Feminine Newsletter & Clean Footer */}
+      {/* 11. Clean Footer */}
       <footer className="bg-[#EFE5E8] border-t border-[#E3D4D9] text-[#524348]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-8 text-center">
-          <p className="text-sm font-medium text-[#2D2226]">
-            Entérate de nuestras promociones y nuevos ingresos
-          </p>
-
-          <form
-            onSubmit={handleNewsletterSubmit}
-            className="mt-3 mx-auto flex flex-col sm:flex-row max-w-md items-stretch sm:items-center gap-2"
-          >
-            <input
-              type="email"
-              required
-              value={newsletterEmail}
-              onChange={(e) => {
-                setNewsletterEmail(e.target.value);
-                setNewsletterSubscribed(false);
-              }}
-              placeholder="Introduzca su correo electrónico aquí..."
-              className="flex-1 h-11 sm:h-10 rounded-md border border-[#D9C6CD] bg-white px-3.5 text-sm text-[#2D2226] placeholder:text-[#9E8790] focus:border-[#9A6B78] focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="h-11 sm:h-10 px-5 rounded-md border border-[#9A6B78] bg-white text-xs font-semibold text-[#7C4D5E] hover:bg-[#9A6B78] hover:text-white transition-colors whitespace-nowrap"
-            >
-              Enviar
-            </button>
-          </form>
-
-          {newsletterSubscribed && (
-            <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#2D6A4F]">
-              <Check className="h-3.5 w-3.5" />
-              <span>¡Gracias! Te avisaremos de nuestros próximos lanzamientos.</span>
-            </p>
-          )}
-
-          <div className="mt-6 flex items-center justify-center gap-5 text-[#7C4D5E]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-9 pb-8 text-center">
+          <div className="flex items-center justify-center gap-5 text-[#7C4D5E]">
             <a
               href={directWhatsAppConsultUrl}
               target="_blank"
@@ -1498,6 +1561,18 @@ export default function App() {
             Ver carrito
           </button>
         </div>
+      )}
+
+      {/* Mobile-only Scroll To Top Arrow Button */}
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Volver arriba"
+          className="sm:hidden fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))+3.75rem)] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[#E6D1D8] bg-white/95 backdrop-blur-sm text-[#6A3548] shadow-md active:scale-95 transition-all"
+        >
+          <ChevronUp className="h-5 w-5" />
+        </button>
       )}
 
       {/* Floating WhatsApp Action Button */}
