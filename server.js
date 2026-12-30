@@ -98,6 +98,54 @@ if (fs.existsSync(distDir)) {
   );
 }
 
+function buildAdminHtml(rawHtml) {
+  const adminTitle = 'Inventario Catálogo Grey';
+  const adminDesc = 'Acceso privado al inventario de Grey Beauty.';
+  return rawHtml
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${adminTitle}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${adminDesc}" />`
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${adminTitle}" />`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${adminDesc}" />`
+    )
+    .replace(
+      '</head>',
+      `  <meta property="og:site_name" content="${adminTitle}" />\n` +
+        `    <meta name="twitter:title" content="${adminTitle}" />\n` +
+        `    <meta name="twitter:description" content="${adminDesc}" />\n` +
+        `    <meta name="robots" content="noindex, nofollow" />\n` +
+        `  </head>`
+    );
+}
+
+function serveHtmlString(cacheKey, rawHtml, req, res) {
+  const acceptsGzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Vary', 'Accept-Encoding');
+
+  if (!acceptsGzip) {
+    res.send(rawHtml);
+    return;
+  }
+
+  let cached = gzipCache.get(cacheKey);
+  if (!cached) {
+    cached = zlib.gzipSync(Buffer.from(rawHtml, 'utf8'), { level: 6 });
+    gzipCache.set(cacheKey, cached);
+  }
+  res.setHeader('Content-Encoding', 'gzip');
+  res.setHeader('Content-Length', cached.length);
+  res.end(cached);
+}
+
 app.get('*', (req, res) => {
   if (req.path.startsWith('/assets/') || req.path.startsWith('/src/assets/')) {
     res.status(404).end();
@@ -105,6 +153,20 @@ app.get('*', (req, res) => {
   }
 
   if (fs.existsSync(indexHtml)) {
+    const cleanPath = req.path.replace(/\/+$/, '') || '/';
+    const isAdminRequest = cleanPath === '/admin' || req.query.admin === '1';
+
+    if (isAdminRequest) {
+      const adminCacheKey = `${indexHtml}::admin`;
+      let adminRaw = gzipCache.get(`${adminCacheKey}::raw`);
+      if (!adminRaw) {
+        adminRaw = buildAdminHtml(fs.readFileSync(indexHtml, 'utf8'));
+        gzipCache.set(`${adminCacheKey}::raw`, adminRaw);
+      }
+      serveHtmlString(adminCacheKey, adminRaw, req, res);
+      return;
+    }
+
     serveGzippedStatic(
       indexHtml,
       'text/html; charset=utf-8',

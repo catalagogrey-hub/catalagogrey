@@ -118,6 +118,13 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Keep browser tab title synced with active route
+  useEffect(() => {
+    document.title = isAdminRoute
+      ? 'Inventario Catálogo Grey'
+      : 'Grey Beauty — Catálogo de Belleza, Skincare, Velas & Fragancias';
+  }, [isAdminRoute]);
+
   // Auth readiness & admin check
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
