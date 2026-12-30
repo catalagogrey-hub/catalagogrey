@@ -8,7 +8,6 @@ import {
   ChevronUp,
   MessageCircle,
   X,
-  Sparkles,
   Instagram,
   Send,
 } from 'lucide-react';
@@ -608,7 +607,6 @@ export default function App() {
         />
         {toastMessage && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-xl bg-[#5A2638] px-4 py-3 text-xs font-medium text-white shadow-xl">
-            <Sparkles className="h-4 w-4 text-[#F2CFD9] shrink-0" />
             <span className="truncate">{toastMessage}</span>
           </div>
         )}
@@ -1451,19 +1449,15 @@ export default function App() {
             >
               <MessageCircle className="h-5 w-5" />
             </a>
-            <button
-              type="button"
-              onClick={() =>
-                setInfoModal({
-                  title: 'Instagram Oficial',
-                  body: `Síguenos en ${STORE_CONFIG.instagramHandle} para ver novedades en splash, velas y skincare.`,
-                })
-              }
+            <a
+              href={STORE_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Instagram Grey Beauty"
               className="hover:text-[#2D2226] transition-colors"
             >
               <Instagram className="h-5 w-5" />
-            </button>
+            </a>
             <button
               type="button"
               onClick={() =>
@@ -1590,7 +1584,6 @@ export default function App() {
       {/* Quick Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 sm:bottom-6 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-xl bg-[#5A2638] px-4 py-3 text-xs font-medium text-white shadow-xl">
-          <Sparkles className="h-4 w-4 text-[#F2CFD9] shrink-0" />
           <span className="truncate">{toastMessage}</span>
           <button
             type="button"

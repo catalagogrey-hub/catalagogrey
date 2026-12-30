@@ -3,7 +3,8 @@ import { CategoryId, HeroSlide, Product } from '../types/shop';
 export const STORE_CONFIG = {
   storeName: 'Grey Beauty',
   whatsappNumber: '584121635839',
-  instagramHandle: '@greybeauty.skincare',
+  instagramHandle: '@somosgrey',
+  instagramUrl: 'https://www.instagram.com/somosgrey',
   email: 'hola@greybeauty.com',
 };
 

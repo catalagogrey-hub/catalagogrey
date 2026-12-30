@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Minus, Plus, ShoppingBag, Heart, Sparkles, Check } from 'lucide-react';
+import { X, Minus, Plus, ShoppingBag, Heart, Check } from 'lucide-react';
 import { Product } from '../types/shop';
 import { formatPrice } from './ProductCard';
 
@@ -181,9 +181,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   <Heart className={`h-5 w-5 ${isFavorite ? 'fill-[#B4536F] text-[#B4536F]' : ''}`} />
                 </button>
               </div>
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#7D666E]">
-                <Sparkles className="h-3.5 w-3.5 text-[#9A6B78]" />
-                <span>Productos 100% originales en Grey Beauty</span>
+              <p className="text-center text-[11px] text-[#7D666E]">
+                Productos 100% originales en Grey Beauty
               </p>
             </div>
           </div>
