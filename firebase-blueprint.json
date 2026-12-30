@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Public storefront product document managed exclusively by verified Grey Beauty store admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique slug identifier matching the Firestore document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display name of the product."
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Product brand name."
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Product line or collection label."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "productos",
+            "velas",
+            "victoria-secret",
+            "bbw-splash",
+            "bbw-minis",
+            "sets-regalo",
+            "perfumes",
+            "labiales",
+            "gel-tocador",
+            "ambientadores",
+            "antibacterial",
+            "termos"
+          ],
+          "description": "Storefront category slug."
+        },
+        "priceUsd": {
+          "type": "number",
+          "description": "Retail price in USD (> 0 and <= 10000)."
+        },
+        "stock": {
+          "type": "number",
+          "description": "Available inventory units (>= 0 and <= 100000)."
+        },
+        "volume": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Size, weight, or unit presentation."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250000,
+          "description": "Local catalog asset path, HTTPS URL, or compact compressed JPEG data URL."
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Concise product summary shown on cards and listings."
+        },
+        "fullDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Detailed product description shown in the modal and spotlight."
+        },
+        "keyIngredients": {
+          "type": "array",
+          "description": "Bounded list of up to 10 key ingredient or note strings."
+        },
+        "skinTypes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Recommended skin type or usage profile."
+        },
+        "routineStep": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Routine step or category usage label."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Display rating between 0 and 5."
+        },
+        "isBestSeller": {
+          "type": "boolean",
+          "description": "Optional flag to feature in Más vendidos."
+        },
+        "isNewArrival": {
+          "type": "boolean",
+          "description": "Optional flag to feature in Recientemente añadidos."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Optional flag to feature in the Spotlight section."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last modification."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "brand",
+        "line",
+        "category",
+        "priceUsd",
+        "stock",
+        "volume",
+        "image",
+        "shortDescription",
+        "fullDescription",
+        "keyIngredients",
+        "skinTypes",
+        "routineStep",
+        "rating",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Grey Beauty administrator profile (PII-protected).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "Product"
+      },
+      "description": "Public product catalog readable by storefront shoppers; writable exclusively by verified Grey Beauty admins."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "AdminUser"
+      },
+      "description": "Private allowlist of administrator UIDs. Never readable or writable by non-admin users."
+    }
+  }
+}
