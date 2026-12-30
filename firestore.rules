@@ -38,7 +38,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isBootstrapOwner()
-        || (isVerifiedUser()
+        || (isSignedIn()
           && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
@@ -160,14 +160,14 @@ service cloud.firestore {
 
       // Admin-only writes following evaluation order:
       // 1) Auth  2) Static schema validation  3) Admin lookup
-      allow create: if isVerifiedUser()
+      allow create: if isSignedIn()
         && isValidId(productId)
         && isValidProduct(incoming(), productId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && isAdmin();
 
-      allow update: if isVerifiedUser()
+      allow update: if isSignedIn()
         && isValidId(productId)
         && isValidProduct(incoming(), productId)
         && incoming().id == existing().id
@@ -201,14 +201,14 @@ service cloud.firestore {
           ])
         );
 
-      allow delete: if isVerifiedUser()
+      allow delete: if isSignedIn()
         && isValidId(productId)
         && isAdmin();
     }
 
     // --- Private Admin Allowlist (contains email PII) ---
     match /admins/{adminId} {
-      allow get: if isVerifiedUser() && isValidId(adminId) && isAdmin();
+      allow get: if isSignedIn() && isValidId(adminId) && (adminId == request.auth.uid || isAdmin());
       allow list: if isVerifiedUser() && isAdmin();
 
       allow create: if isVerifiedUser()

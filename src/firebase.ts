@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   type User,
@@ -21,6 +22,7 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
 export const OWNER_EMAIL = 'catalagogrey@gmail.com';
+export const ADMIN_USERNAME_DOMAIN = 'somosgrey.com';
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIRESTORE_DATABASE_ID = firebaseConfig.firestoreDatabaseId;
 
@@ -102,7 +104,7 @@ export function isBootstrapOwnerUser(user: User | null): boolean {
 }
 
 export async function checkIsAdminUser(user: User | null): Promise<boolean> {
-  if (!user || !user.emailVerified) return false;
+  if (!user) return false;
   if (isBootstrapOwnerUser(user)) return true;
 
   try {
@@ -111,6 +113,21 @@ export async function checkIsAdminUser(user: User | null): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export function resolveAdminLoginEmail(identifier: string): string {
+  const trimmed = identifier.trim().toLowerCase();
+  if (!trimmed) return '';
+  return trimmed.includes('@') ? trimmed : `${trimmed}@${ADMIN_USERNAME_DOMAIN}`;
+}
+
+export async function signInOwnerWithUsername(
+  username: string,
+  password: string
+): Promise<User> {
+  const email = resolveAdminLoginEmail(username);
+  const result = await signInWithEmailAndPassword(auth, email, password);
+  return result.user;
 }
 
 export async function signInOwnerWithGoogle(): Promise<User> {

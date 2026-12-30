@@ -30,6 +30,7 @@ import {
   auth,
   checkIsAdminUser,
   signInOwnerWithGoogle,
+  signInOwnerWithUsername,
   signOutOwner,
   testConnection,
 } from './firebase';
@@ -399,6 +400,41 @@ export default function App() {
     }
   };
 
+  const handleOwnerPasswordSignIn = async (username: string, password: string) => {
+    setAuthError(null);
+    setIsSigningIn(true);
+    try {
+      const user = await signInOwnerWithUsername(username, password);
+      const allowed = await checkIsAdminUser(user);
+      setCurrentUser(user);
+      setIsAuthorizedAdmin(allowed);
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      console.error('Password Sign-In failed:', code, err);
+      if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'Primero activa "Correo electrónico/Contraseña" en Firebase Console → Authentication → Sign-in method.'
+        );
+      } else if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found' ||
+        code === 'auth/invalid-email'
+      ) {
+        setAuthError('Usuario o contraseña incorrectos.');
+      } else if (code === 'auth/too-many-requests') {
+        setAuthError('Demasiados intentos. Espera un momento e intenta de nuevo.');
+      } else {
+        setAuthError('No se pudo iniciar sesión. Verifica tus datos o entra con Google.');
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   const handleOwnerSignOut = async () => {
     await signOutOwner();
     setCurrentUser(null);
@@ -544,6 +580,9 @@ export default function App() {
           authError={authError}
           isSigningIn={isSigningIn}
           onSignIn={() => void handleOwnerSignIn()}
+          onPasswordSignIn={(username, password) =>
+            void handleOwnerPasswordSignIn(username, password)
+          }
           onSignOut={() => void handleOwnerSignOut()}
           onBackToStore={navigateToStore}
         />
