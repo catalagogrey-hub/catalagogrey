@@ -289,7 +289,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
       className="fixed inset-0 z-50 flex flex-col bg-[#FCF9FA] text-[#2D2226]"
       role="dialog"
       aria-modal="true"
-      aria-label="Panel de Inventario Grey Beauty"
+      aria-label="Inventario Catálogo Grey"
     >
       {/* Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#EFE6E9] bg-white px-4 sm:px-6 py-3.5">
@@ -300,7 +300,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
             </div>
             <div>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#2D2226] leading-none">
-                Inventario Grey Beauty
+                Inventario Catálogo Grey
               </h2>
               <p className="mt-1 text-xs text-[#7D666E]">
                 {ownerEmail

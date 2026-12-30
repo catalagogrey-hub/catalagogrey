@@ -104,7 +104,7 @@ export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
             </div>
             <div>
               <h1 className="font-serif text-2xl font-semibold text-[#5A2638]">
-                Panel de Inventario
+                Inventario Catálogo Grey
               </h1>
               <p className="mt-2 text-sm text-[#6E565F] leading-relaxed">
                 Ingresa con tu usuario y contraseña o con la cuenta de Google de la tienda.
