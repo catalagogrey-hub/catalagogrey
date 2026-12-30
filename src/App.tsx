@@ -598,7 +598,7 @@ export default function App() {
 
         {/* Category Links Row */}
         <nav aria-label="Categorías de productos" className="border-t border-[#F4ECEF] bg-white">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center lg:justify-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar py-2.5">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-start xl:justify-center gap-4 sm:gap-5 xl:gap-6 overflow-x-auto no-scrollbar py-2.5">
             {CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat.id && !showFavoritesOnly;
               return (
@@ -606,7 +606,7 @@ export default function App() {
                   key={cat.id}
                   type="button"
                   onClick={() => scrollToCatalog(cat.id)}
-                  className={`text-[11px] sm:text-xs font-semibold tracking-wider whitespace-nowrap shrink-0 pb-0.5 border-b-2 transition-colors ${
+                  className={`text-[11px] font-semibold tracking-wider whitespace-nowrap shrink-0 pb-0.5 border-b-2 transition-colors ${
                     isActive
                       ? 'border-[#8C4D62] text-[#6A3548]'
                       : 'border-transparent text-[#8B6270] hover:text-[#6A3548]'
@@ -784,6 +784,9 @@ export default function App() {
                 key={activeSlide.id}
                 src={activeSlide.image}
                 alt={activeSlide.title}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 className={`absolute max-w-none transition-opacity duration-500 sm:inset-0 sm:h-full sm:w-full sm:left-0 sm:right-auto sm:bottom-auto sm:object-cover sm:object-right ${
                   activeSlide.id === 'slide-velas'
@@ -921,6 +924,8 @@ export default function App() {
                 <img
                   src={col.image}
                   alt={col.title}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -977,6 +982,8 @@ export default function App() {
                       <img
                         src={sp.image}
                         alt={sp.name}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-contain"
                       />
@@ -989,6 +996,8 @@ export default function App() {
                     <img
                       src={activeSpotlight.image}
                       alt={activeSpotlight.name}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-contain"
                     />
@@ -1050,6 +1059,8 @@ export default function App() {
               <img
                 src="/src/assets/images/panel_vs_bare_vanilla_duo_1798067557833.jpg"
                 alt="Dúo Victoria's Secret Bare Vanilla Grey Beauty"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover object-center"
               />
@@ -1069,6 +1080,8 @@ export default function App() {
               <img
                 src="/src/assets/images/panel_bbw_thousand_wishes_candle_1798067558086.jpg"
                 alt="Vela 3 Mechas A Thousand Wishes Bath & Body Works"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover object-center"
               />
@@ -1203,6 +1216,8 @@ export default function App() {
               <img
                 src="/src/assets/images/banner_medicube_ritual_1798067319330.jpg"
                 alt="Rutina skincare Medicube en Grey Beauty"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="absolute top-0 right-0 w-[180%] h-auto max-w-none sm:inset-y-0 sm:top-auto sm:left-auto sm:right-0 sm:h-full sm:w-auto sm:max-w-[78%] sm:object-contain sm:[mask-image:linear-gradient(to_right,transparent_0%,black_30%,black_100%)]"
               />
